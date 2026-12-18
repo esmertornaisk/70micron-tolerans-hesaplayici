@@ -16,6 +16,8 @@ değerlerini hesaplayan ücretsiz Windows masaüstü programı. Türkçe ve İng
 
 Program yeni bir sürüm yayımlandığında açılışta bunu bildirir.
 
+**Sistem gereksinimi:** Windows 10 veya 11 (64 bit).
+
 İmzasız bir program olduğu için Windows SmartScreen ilk açılışta uyarı
 gösterebilir: **Ek bilgi → Yine de çalıştır**.
 
@@ -29,5 +31,7 @@ type of fit and clearance/interference values. English and Turkish.
 Download the installer (recommended) or the portable exe from the latest
 **[Release](../../releases/latest)**. The program tells you on start-up when a
 new version is available.
+
+**Requirements:** Windows 10 or 11 (64-bit).
 
 © 70Micron · www.70micron.com
