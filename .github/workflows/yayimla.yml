@@ -1,0 +1,35 @@
+name: Sürüm yayımla
+
+# yayin/vNN dalına gönderilen kurulum dosyalarını "vNN" sürümü olarak
+# yayımlar, ardından geçici dalı siler (ana dal temiz kalır).
+on:
+  push:
+    branches: ['yayin/**']
+
+permissions:
+  contents: write
+
+jobs:
+  yayimla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sürümü yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SURUM="$(tr -d '[:space:]' < yayin/surum.txt)"
+          case "$SURUM" in ''|*[!0-9]*) echo "Geçersiz sürüm: $SURUM"; exit 1;; esac
+          ls -l yayin/*.exe
+          if gh release view "v$SURUM" >/dev/null 2>&1; then
+            gh release upload "v$SURUM" yayin/*.exe --clobber
+            gh release edit "v$SURUM" --notes-file yayin/notlar.md --latest
+          else
+            gh release create "v$SURUM" yayin/*.exe --target main \
+              --title "Sürüm $SURUM" --notes-file yayin/notlar.md --latest
+          fi
+      - name: Geçici dalı sil
+        if: success()
+        run: git push origin --delete "$GITHUB_REF_NAME"
