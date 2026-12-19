@@ -1,7 +1,7 @@
 name: Sürüm yayımla
 
-# yayin/vNN dalına gönderilen kurulum dosyalarını "vNN" sürümü olarak
-# yayımlar, ardından geçici dalı siler (ana dal temiz kalır).
+# yayin/vNN dalına gönderilen kurulum dosyalarını (sürüm numarasız kopyalarıyla
+# birlikte) "vNN" sürümü olarak yayımlar, ardından geçici dalı siler (ana dal temiz kalır).
 on:
   push:
     branches: ['yayin/**']
@@ -22,6 +22,12 @@ jobs:
           set -euo pipefail
           SURUM="$(tr -d '[:space:]' < yayin/surum.txt)"
           case "$SURUM" in ''|*[!0-9]*) echo "Geçersiz sürüm: $SURUM"; exit 1;; esac
+          # Sitedeki "Programı İndir" düğmesi .../releases/latest/download/<ad>.exe
+          # adresini kullanır. Bu yüzden her dosyanın sürüm numarasız bir kopyası da
+          # yüklenir: ..._Kurulum_v7.exe -> ..._Kurulum.exe (adı hep aynı kalır).
+          for f in yayin/*_v"$SURUM".exe; do
+            cp "$f" "${f%_v$SURUM.exe}.exe"
+          done
           ls -l yayin/*.exe
           if gh release view "v$SURUM" >/dev/null 2>&1; then
             gh release upload "v$SURUM" yayin/*.exe --clobber
